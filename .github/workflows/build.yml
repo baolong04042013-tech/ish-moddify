@@ -7,24 +7,13 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-13 # Hạ cấp xuống Xcode 14 để tương thích với iSH
 
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
       with:
         submodules: 'recursive'
-
-    - name: Install Dependencies
-      run: |
-        brew install llvm libarchive meson ninja automake libtool
-
-    - name: Build Deps
-      run: |
-        cd deps
-        # Tự động tạo config.h để tránh lỗi compile file Windows
-        ./configure --host=arm-apple-darwin
-        make -j$(sysctl -n hw.ncpu)
 
     - name: Build App
       run: |
