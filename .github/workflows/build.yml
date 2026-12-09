@@ -17,7 +17,14 @@ jobs:
 
     - name: Install Dependencies
       run: |
-        brew install llvm libarchive meson ninja
+        brew install llvm libarchive meson ninja automake libtool
+
+    - name: Build Deps
+      run: |
+        cd deps
+        # Tự động tạo config.h để tránh lỗi compile file Windows
+        ./configure --host=arm-apple-darwin
+        make -j$(sysctl -n hw.ncpu)
 
     - name: Build App
       run: |
