@@ -1,0 +1,39 @@
+name: Build iSH IPA
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Install Dependencies
+      run: |
+        brew install llvm libarchive meson ninja
+        echo "export PATH=\"/opt/homebrew/opt/llvm/bin:$PATH\"" >> ~/.bash_profile
+        source ~/.bash_profile
+
+    - name: Build App
+      run: |
+        cd app
+        xcodebuild -project iSH.xcodeproj -scheme iSH -sdk iphoneos -configuration Release CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+
+    - name: Package IPA
+      run: |
+        mkdir -p Payload
+        cp -r app/build/Release-iphoneos/iSH.app Payload/
+        zip -r ish_mod.ipa Payload
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: iSH-Modded-IPA
+        path: ish_mod.ipa
